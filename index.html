@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Future Forces Dashboard</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --accent: #22d3ee;
+      --muted: #94a3b8;
+      --text: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 20% 20%, rgba(34, 211, 238, 0.08), transparent 35%),
+        radial-gradient(circle at 80% 10%, rgba(94, 234, 212, 0.08), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 24px 24px 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      justify-content: space-between;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: 0.5px;
+    }
+
+    .subhead {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 16px;
+      padding: 0 24px 24px;
+    }
+
+    .panel {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(6px);
+    }
+
+    .form-panel {
+      padding: 20px;
+    }
+
+    label {
+      display: block;
+      margin: 12px 0 6px;
+      font-weight: 600;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+    }
+
+    input, select, textarea, button {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 15px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    button {
+      margin-top: 16px;
+      background: linear-gradient(135deg, #22d3ee, #06b6d4);
+      color: #0f172a;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 8px 20px rgba(6, 182, 212, 0.35);
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .timeline-panel {
+      padding: 16px;
+      overflow: auto;
+    }
+
+    .timeline-grid {
+      min-width: 900px;
+      display: grid;
+      grid-template-columns: 140px repeat(15, minmax(90px, 1fr));
+      gap: 10px 8px;
+      align-items: start;
+    }
+
+    .timeline-header {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(15, 23, 42, 0.6));
+      padding: 8px 10px;
+      border-radius: 12px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .category-cell {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      padding: 10px;
+      min-height: 110px;
+    }
+
+    .category-label {
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #fbbf24;
+      text-transform: uppercase;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .signal-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      margin: 4px 4px 0 0;
+      background: rgba(34, 211, 238, 0.12);
+      color: var(--text);
+      border: 1px solid rgba(34, 211, 238, 0.5);
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .signal-chip:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(34, 211, 238, 0.3);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 10;
+      padding: 16px;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 20px;
+      max-width: 520px;
+      width: 100%;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal h3 {
+      margin-top: 0;
+      margin-bottom: 8px;
+      font-size: 22px;
+    }
+
+    .modal .meta {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .modal a {
+      color: #67e8f9;
+      word-break: break-all;
+    }
+
+    .close-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 6px 8px;
+      font-weight: 700;
+      float: right;
+      box-shadow: none;
+      width: auto;
+    }
+
+    @media (max-width: 960px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      .timeline-grid {
+        min-width: 720px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Future Forces Dashboard</h1>
+      <p class="subhead">Track emerging signals across STEEP categories through 2040.</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel form-panel">
+      <h2>Add a signal</h2>
+      <form id="signalForm">
+        <label for="title">Title</label>
+        <input id="title" name="title" required>
+
+        <label for="year">Approx. year (2026-2040)</label>
+        <input id="year" name="year" type="number" min="2026" max="2040" required>
+
+        <label for="category">STEEP category</label>
+        <select id="category" name="category" required>
+          <option value="Social">Social</option>
+          <option value="Technological">Technological</option>
+          <option value="Economic">Economic</option>
+          <option value="Environmental">Environmental</option>
+          <option value="Political">Political</option>
+        </select>
+
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="3" required></textarea>
+
+        <label for="source">Sample source URL</label>
+        <input id="source" name="source" type="url" placeholder="https://example.com" required>
+
+        <button type="submit">Add to timeline</button>
+      </form>
+    </section>
+
+    <section class="panel timeline-panel">
+      <div class="timeline-grid" id="timelineGrid"></div>
+    </section>
+  </main>
+
+  <div class="modal" id="modal">
+    <div class="modal-card">
+      <button class="close-btn" id="closeModal" aria-label="Close">✕</button>
+      <h3 id="modalTitle"></h3>
+      <div class="meta" id="modalMeta"></div>
+      <p id="modalDescription"></p>
+      <p><a id="modalLink" href="#" target="_blank" rel="noopener noreferrer">View source</a></p>
+    </div>
+  </div>
+
+  <script>
+    const categories = ["Social", "Technological", "Economic", "Environmental", "Political"];
+    const years = Array.from({ length: 15 }, (_, i) => 2026 + i);
+    const seedSignals = [
+      {
+        title: "AI-native supply chains",
+        year: 2028,
+        category: "Economic",
+        description:
+          "Vendors launch fully automated, AI-negotiated supply webs that trade capacity and inventory in real time.",
+        source: "https://example.com/ai-supply-chains",
+      },
+      {
+        title: "Biofabricated construction",
+        year: 2031,
+        category: "Environmental",
+        description:
+          "Engineered mycelium and algae composites become mainstream for carbon-negative mid-rise buildings.",
+        source: "https://example.com/biofabricated-buildings",
+      },
+      {
+        title: "Civic digital twins",
+        year: 2029,
+        category: "Political",
+        description:
+          "Cities maintain live policy sandboxes with resident participation through shared simulation platforms.",
+        source: "https://example.com/civic-digital-twins",
+      },
+      {
+        title: "Neuroadaptive workspaces",
+        year: 2034,
+        category: "Technological",
+        description:
+          "Headsets continuously tune lighting, acoustics, and notifications based on brain-computer interface feedback.",
+        source: "https://example.com/neuroadaptive-workspaces",
+      },
+      {
+        title: "Community energy co-ops",
+        year: 2027,
+        category: "Social",
+        description:
+          "Neighborhood microgrids funded through tokenized co-ops provide resilience against grid instability.",
+        source: "https://example.com/community-energy-coops",
+      },
+    ];
+
+    const signals = [];
+
+    const timelineGrid = document.getElementById("timelineGrid");
+    const form = document.getElementById("signalForm");
+    const modal = document.getElementById("modal");
+    const closeModalBtn = document.getElementById("closeModal");
+
+    function buildGrid() {
+      timelineGrid.innerHTML = "";
+
+      // Header row
+      timelineGrid.appendChild(document.createElement("div"));
+      years.forEach((year) => {
+        const header = document.createElement("div");
+        header.className = "timeline-header";
+        header.textContent = year;
+        timelineGrid.appendChild(header);
+      });
+
+      // Category rows with cells
+      categories.forEach((category) => {
+        const label = document.createElement("div");
+        label.className = "category-label";
+        label.textContent = category;
+        timelineGrid.appendChild(label);
+
+        years.forEach((year) => {
+          const cell = document.createElement("div");
+          cell.className = "category-cell";
+          cell.dataset.category = category;
+          cell.dataset.year = year;
+          timelineGrid.appendChild(cell);
+        });
+      });
+    }
+
+    function renderSignals() {
+      document.querySelectorAll(".signal-chip").forEach((chip) => chip.remove());
+
+      signals.forEach((signal) => {
+        const cell = timelineGrid.querySelector(
+          `.category-cell[data-category="${signal.category}"][data-year="${signal.year}"]`
+        );
+        if (!cell) return;
+
+        const chip = document.createElement("button");
+        chip.className = "signal-chip";
+        chip.type = "button";
+        chip.textContent = signal.title;
+        chip.addEventListener("click", () => openModal(signal));
+        cell.appendChild(chip);
+      });
+    }
+
+    function openModal(signal) {
+      document.getElementById("modalTitle").textContent = signal.title;
+      document.getElementById("modalMeta").textContent = `${signal.category} • ${signal.year}`;
+      document.getElementById("modalDescription").textContent = signal.description;
+      const link = document.getElementById("modalLink");
+      link.href = signal.source;
+      link.textContent = signal.source;
+      modal.classList.add("active");
+    }
+
+    function closeModal() {
+      modal.classList.remove("active");
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const signal = {
+        title: data.get("title").trim(),
+        year: Number(data.get("year")),
+        category: data.get("category"),
+        description: data.get("description").trim(),
+        source: data.get("source").trim(),
+      };
+
+      if (!years.includes(signal.year)) {
+        alert("Year must be between 2026 and 2040.");
+        return;
+      }
+
+      signals.push(signal);
+      renderSignals();
+      form.reset();
+    });
+
+    closeModalBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) {
+        closeModal();
+      }
+    });
+
+    buildGrid();
+
+    // Hydrate with starter signals so the preview is never empty
+    signals.push(...seedSignals);
+    renderSignals();
+  </script>
+</body>
+</html>
